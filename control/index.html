@@ -1,0 +1,707 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXION CONTROL | Gestão e Licenciamento</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy: #101E2C;
+    --navy-light: #1C3448;
+    --gold: #C5A059;
+    --white: #F4F6F8;
+    --muted: #9CAEBE;
+    --border: #354959;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+        radial-gradient(
+            ellipse at top,
+            #29465B,
+            #101E2C 65%
+        );
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    background: rgba(16,30,44,.95);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 25px 80px rgba(0,0,0,.4);
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.brand-symbol {
+    font-size: 65px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+}
+
+.brand h1 {
+    color: var(--gold);
+    font-size: 32px;
+    letter-spacing: 9px;
+    margin: 14px 0 5px;
+}
+
+.brand h2 {
+    font-size: 18px;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 26px 0;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 18px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--navy-light);
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--gold);
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 78px;
+}
+
+.toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.primary {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 1px;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.primary:hover:not(:disabled) {
+    background: #DAB978;
+}
+
+.message {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 16px;
+    text-align: center;
+    color: #FF9E9E;
+}
+
+.footer {
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 28px;
+}
+
+.dashboard {
+    min-height: 100vh;
+    display: flex;
+}
+
+.sidebar {
+    width: 255px;
+    padding: 26px 18px;
+    background: var(--navy);
+    border-right: 1px solid var(--border);
+}
+
+.sidebar h2 {
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+}
+
+.sidebar small {
+    color: var(--muted);
+}
+
+.menu-item {
+    padding: 14px;
+    margin: 6px 0;
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.menu-item.active {
+    background: var(--navy-light);
+    color: var(--gold);
+    border-left: 3px solid var(--gold);
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background: #F4F6F8;
+    color: #172C3E;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.logout {
+    border: 1px solid #CBD5E1;
+    padding: 10px 20px;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.dev-tag {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #F1E5CE;
+    color: #72551E;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit,minmax(175px,1fr));
+    gap: 18px;
+}
+
+.metric {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #E1E7ED;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 4px 15px rgba(0,0,0,.04);
+}
+
+.metric span {
+    color: #64748B;
+    font-size: 13px;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 15px;
+    font-size: 32px;
+}
+
+.panel {
+    background: white;
+    margin-top: 25px;
+    padding: 25px;
+    border: 1px solid #E1E7ED;
+    border-radius: 12px;
+    line-height: 1.6;
+}
+
+@media(max-width: 700px) {
+    .dashboard {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+    }
+    .main {
+        padding: 20px;
+    }
+    .login-card {
+        padding: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<section id="loginPage" class="login-page">
+
+    <div class="login-card">
+
+        <div class="brand">
+            <div class="brand-symbol">Λ</div>
+            <h1>AXION</h1>
+            <h2>CONTROL</h2>
+            <p class="subtitle">
+                Central de Gestão e Licenciamento
+            </p>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3>Acesso administrativo</h3>
+
+        <p class="subtitle">
+            Ambiente exclusivo da equipe AXION.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">
+                E-mail administrativo
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Informe seu e-mail"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Senha</label>
+
+            <div class="password-field">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Informe sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle"
+                    id="togglePassword"
+                >Mostrar</button>
+            </div>
+
+            <button
+                class="primary"
+                id="loginButton"
+                type="submit"
+            >
+                ACESSAR PLATAFORMA
+            </button>
+
+            <div
+                id="message"
+                class="message"
+                role="alert"
+            ></div>
+
+        </form>
+
+        <div class="footer">
+            Ambiente administrativo protegido<br>
+            AXION Soluções Empresariais © 2026<br>
+            Versão 0.1.0 — Desenvolvimento
+        </div>
+
+    </div>
+
+</section>
+
+<section id="dashboardPage" class="dashboard" hidden>
+
+    <aside class="sidebar">
+
+        <h2>AXION CONTROL</h2>
+        <small>Gestão e Licenciamento</small>
+
+        <div class="divider"></div>
+
+        <div class="menu-item active">
+            Dashboard Executivo
+        </div>
+
+        <div class="menu-item">Empresas</div>
+        <div class="menu-item">Planos e Pacotes</div>
+        <div class="menu-item">Contratos</div>
+        <div class="menu-item">Mensalidades</div>
+        <div class="menu-item">Pagamentos</div>
+        <div class="menu-item">Licenciamento</div>
+        <div class="menu-item">Suporte Técnico</div>
+        <div class="menu-item">Auditoria</div>
+        <div class="menu-item">Configurações</div>
+
+        <div class="divider"></div>
+
+        <small>Versão 0.1.0 | DEV</small>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <span class="dev-tag">
+                    AMBIENTE DE DESENVOLVIMENTO
+                </span>
+                <h1>Dashboard Executivo</h1>
+                <p id="adminName">Super Admin</p>
+            </div>
+
+            <button id="logoutButton" class="logout">
+                Encerrar sessão
+            </button>
+        </div>
+
+        <div class="cards">
+
+            <div class="metric">
+                <span>Empresas cadastradas</span>
+                <strong id="totalEmpresas">—</strong>
+            </div>
+
+            <div class="metric">
+                <span>Empresas ativas</span>
+                <strong id="empresasAtivas">—</strong>
+            </div>
+
+            <div class="metric">
+                <span>Empresas suspensas</span>
+                <strong id="empresasSuspensas">—</strong>
+            </div>
+
+            <div class="metric">
+                <span>Planos cadastrados</span>
+                <strong id="totalPlanos">—</strong>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h2>Central de Licenciamento</h2>
+            <p>Bem-vindo à plataforma administrativa AXION.</p>
+            <p id="dashboardStatus" role="status">
+                Consultando informações...
+            </p>
+            <p>
+                As demais funcionalidades administrativas
+                serão disponibilizadas nas próximas versões.
+            </p>
+        </div>
+
+    </main>
+
+</section>
+
+<script>
+
+// ========================================
+// CONFIGURACAO SUPABASE - AMBIENTE DEV
+// ========================================
+
+const SUPABASE_URL = "COLE_A_URL_AQUI";
+
+const SUPABASE_KEY = "COLE_A_PUBLISHABLE_KEY_AQUI";
+
+// ========================================
+// ELEMENTOS DA INTERFACE
+// ========================================
+
+const el = id => document.getElementById(id);
+
+const loginPage = el("loginPage");
+const dashboardPage = el("dashboardPage");
+const loginButton = el("loginButton");
+const message = el("message");
+
+let db = null;
+
+function showLogin(text = "") {
+    dashboardPage.hidden = true;
+    loginPage.hidden = false;
+    message.textContent = text;
+
+    ["totalEmpresas", "empresasAtivas",
+     "empresasSuspensas", "totalPlanos"]
+        .forEach(id => el(id).textContent = "—");
+}
+
+el("togglePassword").addEventListener("click", () => {
+    const password = el("password");
+    const visible = password.type === "password";
+
+    password.type = visible ? "text" : "password";
+
+    el("togglePassword").textContent =
+        visible ? "Ocultar" : "Mostrar";
+});
+
+// ========================================
+// VALIDACAO DA CONFIGURACAO
+// ========================================
+
+try {
+    if (
+        SUPABASE_URL.startsWith("https://") &&
+        SUPABASE_KEY.startsWith("sb_publishable_")
+    ) {
+        db = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY,
+            {
+                auth: {
+                    persistSession: false,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: false,
+                    storageKey: "axion-control-dev"
+                }
+            }
+        );
+    } else {
+        message.textContent =
+            "Aguardando configuração do Supabase.";
+        loginButton.disabled = true;
+    }
+} catch {
+    message.textContent =
+        "Não foi possível inicializar a conexão.";
+    loginButton.disabled = true;
+}
+
+// ========================================
+// CONSULTA DE AUTORIZACAO
+// ========================================
+
+async function verificarAdministrador() {
+
+    const { data, error } = await db.rpc(
+        "fn_axion_super_admin"
+    );
+
+    if (error || data !== true) {
+        return false;
+    }
+
+    return true;
+}
+
+// ========================================
+// INDICADORES REAIS DO BANCO
+// ========================================
+
+async function carregarDashboard() {
+
+    const consultas = [
+        db.from("empresas")
+          .select("id", { count: "exact", head: true }),
+
+        db.from("empresas")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "ativa"),
+
+        db.from("empresas")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "suspensa"),
+
+        db.from("planos")
+          .select("id", { count: "exact", head: true })
+    ];
+
+    const resultados = await Promise.all(consultas);
+
+    if (!await verificarAdministrador()) {
+        showLogin("Acesso administrativo não autorizado.");
+        await db.auth.signOut({ scope: "local" });
+        return;
+    }
+
+    const campos = [
+        "totalEmpresas",
+        "empresasAtivas",
+        "empresasSuspensas",
+        "totalPlanos"
+    ];
+
+    resultados.forEach((resultado, i) => {
+        el(campos[i]).textContent =
+            resultado.error ? "—" : resultado.count ?? "—";
+    });
+
+    el("dashboardStatus").textContent =
+        resultados.some(r => r.error)
+        ? "Não foi possível carregar todos os indicadores."
+        : "Indicadores consultados no banco de dados.";
+}
+
+// ========================================
+// AUTENTICACAO REAL
+// ========================================
+
+el("loginForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!db) return;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "AUTENTICANDO...";
+    message.textContent = "";
+
+    try {
+
+        const { data, error } =
+            await db.auth.signInWithPassword({
+                email: el("email").value.trim(),
+                password: el("password").value
+            });
+
+        el("password").value = "";
+
+        if (error || !data.user) {
+            throw new Error(
+                "E-mail ou senha inválidos, ou falha de autenticação."
+            );
+        }
+
+        const autorizado =
+            await verificarAdministrador();
+
+        if (!autorizado) {
+            await db.auth.signOut({ scope: "local" });
+
+            throw new Error(
+                "Usuário sem autorização administrativa."
+            );
+        }
+
+        el("adminName").textContent =
+            "Super Admin | " + data.user.email;
+
+        loginPage.hidden = true;
+        dashboardPage.hidden = false;
+
+        await carregarDashboard();
+
+    } catch (error) {
+
+        showLogin(
+            error.message || "Falha ao acessar a plataforma."
+        );
+
+        await db.auth.signOut({ scope: "local" })
+            .catch(() => {});
+
+    } finally {
+
+        el("password").value = "";
+        loginButton.disabled = false;
+        loginButton.textContent =
+            "ACESSAR PLATAFORMA";
+
+    }
+
+});
+
+// ========================================
+// ENCERRAMENTO DA SESSAO
+// ========================================
+
+el("logoutButton").addEventListener("click", async () => {
+
+    showLogin();
+
+    if (db) {
+        try {
+            await db.auth.signOut({ scope: "local" });
+        } catch {
+            message.textContent =
+                "Falha ao confirmar encerramento da sessão.";
+        }
+    }
+
+});
+
+if (db) {
+    db.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") {
+            dashboardPage.hidden = true;
+            loginPage.hidden = false;
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>
